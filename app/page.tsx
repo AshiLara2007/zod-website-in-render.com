@@ -457,17 +457,11 @@ export default function Home() {
     addToast('info', `Redirecting to WhatsApp for ${discountText}`, 'Special Offer');
   };
 
-  // ========== MODIFIED HANDLE HIRE CLICK FUNCTION ==========
   const handleHireClick = (talent: Talent, source: string) => {
     const whatsappNumber = '97455355206';
-    
-    // Get CV URL (from Supabase storage - talent.cv contains the full URL)
     const cvUrl = talent.cv || `${window.location.origin}/api/cv/${talent.id}`;
-    
-    // Website link
     const websiteUrl = 'https://zodmanpower.info';
     
-    // Build complete WhatsApp message with ALL candidate data
     const message = `🏢 *ZOD MANPOWER RECRUITMENT - DOHA, QATAR*
     
 👤 *CANDIDATE DETAILS:*
@@ -499,13 +493,10 @@ export default function Home() {
 
 ✅ *Reply "HIRE ${talent.name.toUpperCase()}" to proceed*`;
 
-    // Open WhatsApp with formatted message
     window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
-    
     trackLead(source, `Hire: ${talent.name} (Full Details Sent)`);
     addToast('success', `Complete details for ${talent.name} sent to WhatsApp`, 'Application Started');
   };
-  // ========== END OF MODIFIED FUNCTION ==========
 
   const handleExternalLink = (url: string, source: string) => {
     trackLead('External Link', source);
@@ -622,7 +613,6 @@ export default function Home() {
     addToast('info', `Browsing ${category} candidates`, 'Category Selected');
   };
 
-  // Go back to home page
   const handleGoBack = () => {
     setShowHirePage(false);
     setShowOurTeamPage(false);
@@ -727,7 +717,6 @@ export default function Home() {
     return matchSearch;
   });
 
-  // Filter for download with worker type
   const handleApplyFilter = () => {
     let filtered = [...talents];
     if (downloadCountry) {
@@ -1030,7 +1019,7 @@ export default function Home() {
 
               <section id="services" className="py-16 md:py-24 px-4 md:px-6 bg-gray-50 reveal"><div className="max-w-7xl mx-auto text-center mb-12 md:mb-20"><h2 className="text-sm font-bold text-red-800 uppercase tracking-[0.3em] mb-4">{t.ourExpertise}</h2><h3 className="text-2xl md:text-4xl font-bold text-slate-900">{t.comprehensiveSolutions}</h3></div><div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-6 md:gap-8">{[{ icon: 'passport', title: t.visaTitle, desc: t.visaDesc }, { icon: 'users-gear', title: t.techTitle, desc: t.techDesc }, { icon: 'city', title: t.projectsTitle, desc: t.projectsDesc }].map((s, i) => (<div key={i} className="bg-white p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] shadow-sm hover:shadow-xl transition-all duration-500 group hover:-translate-y-3 border cursor-pointer"><div className="w-12 h-12 md:w-16 md:h-16 bg-red-50 rounded-xl md:rounded-2xl flex items-center justify-center mb-6 md:mb-8 group-hover:bg-[#002F66] group-hover:text-white transition-all duration-500 group-hover:rotate-6"><i className={`fa-solid fa-${s.icon} text-xl md:text-2xl`}></i></div><h4 className="text-base md:text-xl font-bold mb-3 md:mb-4 text-slate-900 group-hover:text-[#002F66] transition-colors">{s.title}</h4><p className="text-gray-500 text-xs md:text-sm leading-relaxed">{s.desc}</p></div>))}</div></section>
 
-              {/* Mobile App Section - Beautifully Styled */}
+              {/* ========== MOBILE APP SECTION - UPDATED (NO QR CODE) ========== */}
               <section className="py-16 md:py-24 px-4 md:px-6 bg-gradient-to-br from-[#002F66] to-[#0040aa] text-white overflow-hidden relative">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
                 <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -ml-32 -mb-32"></div>
@@ -1044,30 +1033,55 @@ export default function Home() {
                       <h3 className="text-3xl md:text-5xl font-bold leading-tight">{t.ourApp}</h3>
                       <p className="text-white/70 text-sm md:text-base leading-relaxed">{t.appDescription}</p>
                       <div className="flex flex-wrap gap-4 justify-center md:justify-start pt-4">
-                        <button onClick={() => addToast('info', 'App coming soon! Will be available on Play Store.', 'Coming Soon')} className="group bg-black/30 hover:bg-black/40 backdrop-blur-md px-6 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-3 border border-white/10">
+                        {/* Play Store Button - Opens Play Store */}
+                        <button 
+                          onClick={() => {
+                            trackLead('Mobile App', 'Play Store Clicked');
+                            window.open('https://play.google.com/store/apps/details?id=com.zodmanpower.recruitment', '_blank');
+                          }} 
+                          className="group bg-black/30 hover:bg-black/40 backdrop-blur-md px-6 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-3 border border-white/10"
+                        >
                           <i className="fa-brands fa-android text-2xl"></i>
                           <div className="text-left">
-                            <div className="text-[8px] opacity-60">GET IT ON</div>
-                            <div className="text-sm font-bold">Google Play</div>
+                            <div className="text-[8px] opacity-60">{t.getItOn}</div>
+                            <div className="text-sm font-bold">{t.playStore}</div>
                           </div>
                         </button>
-                        <button onClick={() => addToast('info', 'App coming soon! Will be available on App Store.', 'Coming Soon')} className="group bg-black/30 hover:bg-black/40 backdrop-blur-md px-6 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-3 border border-white/10">
+                        
+                        {/* App Store Button - Opens App Store */}
+                        <button 
+                          onClick={() => {
+                            trackLead('Mobile App', 'App Store Clicked');
+                            window.open('https://apps.apple.com/us/app/zod-manpower-recruitment/id6787450829', '_blank');
+                          }} 
+                          className="group bg-black/30 hover:bg-black/40 backdrop-blur-md px-6 py-3 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-3 border border-white/10"
+                        >
                           <i className="fa-brands fa-apple text-2xl"></i>
                           <div className="text-left">
-                            <div className="text-[8px] opacity-60">GET IT ON</div>
-                            <div className="text-sm font-bold">App Store</div>
+                            <div className="text-[8px] opacity-60">{t.getItOn}</div>
+                            <div className="text-sm font-bold">{t.appStore}</div>
                           </div>
                         </button>
                       </div>
                     </div>
+                    
+                    {/* Right Side - App Icon Display (NO QR CODE) */}
                     <div className="relative flex justify-center">
                       <div className="relative w-64 h-64 md:w-80 md:h-80">
                         <div className="absolute inset-0 bg-white/10 rounded-[3rem] rotate-12 animate-spin-slow"></div>
                         <div className="absolute inset-4 bg-white/5 rounded-[2.5rem] rotate-6"></div>
                         <div className="absolute inset-8 bg-gradient-to-br from-white/20 to-transparent rounded-[2rem] flex flex-col items-center justify-center backdrop-blur-sm">
-                          <i className="fa-solid fa-qrcode text-5xl md:text-6xl mb-4 opacity-80"></i>
-                          <div className="w-12 h-12 md:w-16 md:h-16 bg-white/20 rounded-2xl flex items-center justify-center">
-                            <i className="fa-solid fa-arrow-down text-2xl md:text-3xl animate-bounce"></i>
+                          {/* App Icon Display - NO QR CODE */}
+                          <div className="w-20 h-20 md:w-24 md:h-24 bg-white/20 rounded-2xl flex items-center justify-center mb-4">
+                            <i className="fa-solid fa-mobile-screen-button text-4xl md:text-5xl text-white/80"></i>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-sm font-bold text-white/90">ZOD Manpower</div>
+                            <div className="text-[10px] text-white/50">Available on</div>
+                            <div className="flex gap-3 mt-2">
+                              <span className="text-[8px] bg-white/10 px-3 py-1 rounded-full text-white/70"><i className="fa-brands fa-android mr-1"></i> Play</span>
+                              <span className="text-[8px] bg-white/10 px-3 py-1 rounded-full text-white/70"><i className="fa-brands fa-apple mr-1"></i> App Store</span>
+                            </div>
                           </div>
                         </div>
                       </div>
