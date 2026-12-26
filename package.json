@@ -1,6 +1,6 @@
 {
   "name": "zod-manpower",
-  "version": "0.1.8",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -27,12 +27,14 @@
     "react": "^18",
     "react-dom": "^18",
     "react-router-dom": "^5.3.4",
-    "sweetalert2": "^11.26.24"
+    "sweetalert2": "^11.26.24",
+    "three": "0.158.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/three": "^0.158.3",
     "autoprefixer": "^10.4.19",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
