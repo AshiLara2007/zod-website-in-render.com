@@ -69,7 +69,6 @@ const maritalStatusOptions = ['Single', 'Married', 'Divorced', 'Widowed'];
 
 const workerTypeOptions = ['Recruitment Workers', 'Returned Housemaids'];
 
-const GEMINI_API_KEY = 'AIzaSyCG3HaU5TO4nbtEgkzwii585nB2hcDTkW0';
 
 const teamMembers: TeamMember[] = [
   { id: '1', name: 'Mr. Mohamed Razeen', position: 'CEO', photo: 'https://github.com/AshiLara2007/ZOD-Photos/blob/main/Unknown-person.gif?raw=true', phone: '+97455355206', isTopManagement: true },
@@ -673,24 +672,14 @@ export default function Home() {
     trackLead('Chatbot', msg.slice(0, 40));
 
     try {
-      const systemPrompt = chatLanguageSelected === 'en'
-        ? `You are ZOD Assistant for ZOD Manpower. Answer concisely. User: ${msg}`
-        : `أنت مساعد ZOD. أجب باختصار. المستخدم: ${msg}`;
-
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: systemPrompt }] }],
-            generationConfig: { maxOutputTokens: 200, temperature: 0.7 }
-          })
-        }
-      );
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, language: chatLanguageSelected }),
+      });
 
       const data = await response.json();
-      const botText = data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      const botText = data?.text ||
         (chatLanguageSelected === 'en'
           ? "Please contact us via WhatsApp at +97455355206"
           : "يرجى الاتصال بنا على واتساب +97455355206");
@@ -934,7 +923,7 @@ export default function Home() {
               <div ref={chatEndRef} />
             </div>
             {chatLanguageSelected && (
-              <div className="px-3 py-3 border-t bg-white flex gap-2"><input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={handleChatKey} placeholder={chatLanguageSelected === 'en' ? "Ask me anything..." : "اسألني أي شيء..."} className="flex-1 px-4 py-2 bg-gray-50 border rounded-xl text-sm outline-none focus:border-[#002F66]" disabled={chatLoading} /><button onClick={sendChatMessage} disabled={chatLoading} className="w-10 h-10 bg-[#002F66] text-white rounded-xl flex items-center justify-center hover:bg-[#002060] transition"><i className="fa-solid fa-paper-plane text-sm"></i></button></div>
+              <div className="px-3 py-3 border-t bg-white flex gap-2"><input type="text" maxLength={500} value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={handleChatKey} placeholder={chatLanguageSelected === 'en' ? "Ask me anything..." : "اسألني أي شيء..."} className="flex-1 px-4 py-2 bg-gray-50 border rounded-xl text-sm outline-none focus:border-[#002F66]" disabled={chatLoading} /><button onClick={sendChatMessage} disabled={chatLoading} className="w-10 h-10 bg-[#002F66] text-white rounded-xl flex items-center justify-center hover:bg-[#002060] transition"><i className="fa-solid fa-paper-plane text-sm"></i></button></div>
             )}
           </div>
         )}
