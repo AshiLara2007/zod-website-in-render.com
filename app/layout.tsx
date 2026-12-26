@@ -1,28 +1,33 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { getServerLanguage } from '../lib/serverLanguage';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'ZOD MANPOWER | Doha, Qatar.',
-  description: 'Welcome To Doha, Qatar | ZOD MANPOWER.',
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
-  },
-};
+const heading = Alexandria({ subsets: ['latin', 'arabic'], variable: '--font-heading', display: 'swap' });
+const body = IBM_Plex_Sans_Arabic({
+  subsets: ['latin', 'arabic'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap',
+});
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function generateMetadata(): Metadata {
+  const arabic = getServerLanguage() === 'ar';
+  return {
+    title: arabic ? 'زود مان باور للتوظيف | الدوحة، قطر' : 'ZOD Manpower Recruitment | Doha, Qatar',
+    description: arabic
+      ? 'اختر العاملة المنزلية المناسبة لبيتك في قطر واقرأ سيرتها الذاتية كاملة.'
+      : 'Find the right housemaid, cook or caregiver for your home in Qatar and read each full CV.',
+    icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  };
+}
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = getServerLanguage();
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-        />
-      </head>
+    <html
+      lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={`${heading.variable} ${body.variable}`}
+      suppressHydrationWarning
+    >
       <body suppressHydrationWarning>{children}</body>
     </html>
   );
