@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '../../../../lib/adminAuth';
 import { supabaseAdmin } from '../../../../lib/supabaseClient';
 
 export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const id = params.id;
 
   if (!id) {
@@ -94,6 +98,9 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const id = params.id;
 
   if (!id) {

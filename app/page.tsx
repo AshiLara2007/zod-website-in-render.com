@@ -119,7 +119,9 @@ const translations = {
     internal: 'Internal', copyright: '© 2026 ZOD MANPOWER RECRUITMENT.',
     privacyPolicy: 'Privacy Policy', terms: 'Terms of Service',
     staffAuth: 'Staff Authentication', restricted: 'Restricted access for ZOD Manpower Admins',
-    username: 'Username', password: 'Password', enterAdmin: 'Enter admin', authorizedOnly: 'Authorized Access Only',
+    username: 'Email', password: 'Password', enterAdmin: 'name@example.com',
+    logIn: 'Log in', loggingIn: 'Logging in...', loginWelcome: 'Welcome back!', loginFailed: 'Wrong email or password.',
+    loginUnavailable: 'Could not log in. Please try again shortly.', logoutFailed: 'Could not log out. Please try again.', authorizedOnly: 'Authorized Access Only',
     staffPortal: 'Staff Portal', logout: 'Logout', totalCandidates: 'Total Candidates', webLeads: 'Web Leads',
     activeVacancies: 'Active Vacancies', inventoryManagement: 'Inventory Management', visitorLogs: 'Visitor Logs',
     newCandidate: 'New Candidate', editCandidate: 'Edit:', fullName: 'Full Name', age: 'Age', dob: 'Date of Birth', gender: 'Gender',
@@ -213,7 +215,9 @@ const translations = {
     internal: 'داخلي', copyright: '© 2026 زود مانباور للتوظيف.',
     privacyPolicy: 'سياسة الخصوصية', terms: 'شروط الخدمة',
     staffAuth: 'مصادقة الموظفين', restricted: 'دخول مقيد لمشرفي زود مان باور',
-    username: 'اسم المستخدم', password: 'كلمة المرور', enterAdmin: 'أدخل اسم المستخدم', authorizedOnly: 'دخول مصرح به فقط',
+    username: 'البريد الإلكتروني', password: 'كلمة المرور', enterAdmin: 'name@example.com',
+    logIn: 'تسجيل الدخول', loggingIn: 'جارٍ تسجيل الدخول...', loginWelcome: 'مرحبًا بعودتك!', loginFailed: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    loginUnavailable: 'تعذر تسجيل الدخول. حاول مرة أخرى بعد قليل.', logoutFailed: 'تعذر تسجيل الخروج. حاول مرة أخرى.', authorizedOnly: 'دخول مصرح به فقط',
     staffPortal: 'بوابة الموظفين', logout: 'تسجيل الخروج', totalCandidates: 'إجمالي المرشحين',
     webLeads: 'طلبات الويب', activeVacancies: 'الوظائف النشطة',
     inventoryManagement: 'إدارة المخزون', visitorLogs: 'سجلات الزوار',
@@ -324,6 +328,7 @@ export default function Home() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [adminActive, setAdminActive] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [activeTab, setActiveTab] = useState<'candidates' | 'leads' | 'download'>('candidates');
   const [editTalent, setEditTalent] = useState<Talent | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -577,7 +582,8 @@ export default function Home() {
     if (!deleteTargetId) return;
     setIsDeleting(true);
     try {
-      await fetch(`/api/talents/${deleteTargetId}`, { method: 'DELETE' });
+      const res = await fetch(`/api/talents/${deleteTargetId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
       await fetchTalents();
       addToast('success', t.candidateDeleted, 'Deleted');
     } catch (err) {
@@ -589,18 +595,47 @@ export default function Home() {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  // Restore the admin view after a page reload if the login is still valid.
+  useEffect(() => {
+    fetch('/api/admin/session', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => { if (data.admin) setAdminActive(true); })
+      .catch(() => {});
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const u = document.getElementById('adminUser') as HTMLInputElement;
-    const p = document.getElementById('adminPass') as HTMLInputElement;
-    if (!u || !p) return;
-    if (u.value === 'admin' && p.value === '1978') {
-      setAdminActive(true); setLoginModalOpen(false); u.value = ''; p.value = '';
-      addToast('success', 'Welcome back, Admin!', 'Login Successful');
-    } else { 
-      addToast('error', 'Invalid credentials. Try again', 'Access Denied');
-      u.value = '';
-      p.value = '';
+    const form = e.currentTarget;
+    const fields = new FormData(form);
+    setIsLoggingIn(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: fields.get('email'), password: fields.get('password') }),
+      });
+      if (res.ok) {
+        setAdminActive(true);
+        setLoginModalOpen(false);
+        addToast('success', t.loginWelcome);
+      } else {
+        addToast('error', res.status === 401 ? t.loginFailed : t.loginUnavailable);
+        (form.elements.namedItem('password') as HTMLInputElement).value = '';
+      }
+    } catch {
+      addToast('error', t.loginUnavailable);
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch('/api/admin/logout', { method: 'POST' });
+      if (!res.ok) throw new Error('Logout failed');
+      setAdminActive(false);
+    } catch {
+      addToast('error', t.logoutFailed);
     }
   };
 
@@ -911,10 +946,10 @@ export default function Home() {
           <div className="bg-white p-6 md:p-10 rounded-[1.5rem] md:rounded-[2.5rem] w-full max-w-md shadow-2xl relative border">
             <button onClick={() => setLoginModalOpen(false)} className="absolute top-4 right-4 text-gray-400 hover:text-black transition-transform hover:rotate-90"><i className="fa-solid fa-circle-xmark text-2xl"></i></button>
             <div className="text-center mb-6 md:mb-8"><i className="fa-solid fa-user-shield text-5xl text-[#002F66] mb-4"></i><h2 className="text-2xl font-bold text-slate-900">{t.staffAuth}</h2><p className="text-sm text-gray-500">{t.restricted}</p></div>
-            <form onSubmit={handleLogin} className="space-y-5" autoComplete="off">
-              <div><label className="text-xs font-bold uppercase text-gray-400 ml-1">{t.username}</label><input type="text" id="adminUser" placeholder={t.enterAdmin} autoComplete="off" className="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-[#002F66]" required /></div>
-              <div><label className="text-xs font-bold uppercase text-gray-400 ml-1">{t.password}</label><input type="password" id="adminPass" placeholder="••••••••" autoComplete="new-password" className="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-[#002F66]" required /></div>
-              <button type="submit" className="w-full py-4 bg-[#002F66] text-white font-bold rounded-2xl hover:bg-[#002060] transition shadow-lg">{t.authorizedOnly}</button>
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div><label htmlFor="adminUser" className="text-xs font-bold uppercase text-gray-400 ml-1">{t.username}</label><input type="email" id="adminUser" name="email" placeholder={t.enterAdmin} autoComplete="username" className="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-[#002F66]" required /></div>
+              <div><label htmlFor="adminPass" className="text-xs font-bold uppercase text-gray-400 ml-1">{t.password}</label><input type="password" id="adminPass" name="password" placeholder="••••••••" autoComplete="current-password" className="w-full p-4 bg-gray-50 border rounded-2xl outline-none focus:ring-2 focus:ring-[#002F66]" required /></div>
+              <button type="submit" disabled={isLoggingIn} className="w-full py-4 bg-[#002F66] text-white font-bold rounded-2xl hover:bg-[#002060] transition shadow-lg disabled:opacity-60">{isLoggingIn ? t.loggingIn : t.logIn}</button>
             </form>
           </div>
         </div>
@@ -1121,7 +1156,7 @@ export default function Home() {
                 <button onClick={() => setActiveTab('download')} className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-[10px] md:text-xs font-bold transition-all duration-300 ${activeTab === 'download' ? 'bg-[#002F66] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}><i className="fa-solid fa-download mr-1"></i> {t.downloadCVs}</button>
                 <button onClick={() => setActiveTab('leads')} className={`px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-[10px] md:text-xs font-bold transition-all duration-300 ${activeTab === 'leads' ? 'bg-[#002F66] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}><i className="fa-solid fa-chart-line mr-1"></i> {t.visitorLogs}</button>
                 <button onClick={clearAllCVs} className="bg-orange-600 hover:bg-orange-700 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-lg text-[10px] md:text-xs font-bold transition-all duration-300 hover:scale-105"><i className="fa-solid fa-trash-alt mr-1"></i> {t.clearAllCVs}</button>
-                <button onClick={() => setAdminActive(false)} className="bg-red-600 text-white px-4 md:px-6 py-1.5 md:py-2 rounded-lg md:rounded-xl text-[8px] md:text-[10px] font-bold uppercase tracking-widest shadow-lg hover:bg-red-700 transition-all duration-300 hover:scale-105">{t.logout}</button>
+                <button onClick={handleLogout} className="bg-red-600 text-white px-4 md:px-6 py-1.5 md:py-2 rounded-lg md:rounded-xl text-[8px] md:text-[10px] font-bold uppercase tracking-widest shadow-lg hover:bg-red-700 transition-all duration-300 hover:scale-105">{t.logout}</button>
               </div>
             </div>
           </nav>
